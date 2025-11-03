@@ -1,0 +1,18 @@
+{
+  "documents": [
+    {
+      "doc_id": "doc::a0fe11677f0353c56acce7524d3e643233dae02f",
+      "path": "data/github:240035765/913b4a10/app.py",
+      "language": "py",
+      "text": "from flask import Flask, jsonify, send_from_directory\nfrom pathlib import Path\nimport os\n\napp = Flask(__name__)\n\n\n@app.route(\"/\")\ndef serve_smoke_test():\n    base_dir = Path(__file__).resolve().parent\n    return send_from_directory(base_dir, \"test_index.html\")\n\n\n@app.route(\"/api/health\")\ndef health_check():\n    return jsonify({\"status\": \"ok\"})\n\n\nif __name__ == \"__main__\":\n    host = os.getenv(\"CARPOOL_APP_HOST\", \"localhost\")\n    port = int(os.getenv(\"CARPOOL_APP_PORT\", 7182))\n    app.run(host=host, port=port)",
+      "updated_at": "2025-11-03T16:58:37.126389+00:00"
+    },
+    {
+      "doc_id": "doc::657ed510521f73dd2df1836ac87206993a5b0613",
+      "path": "data/github:240035765/913b4a10/test_index.html",
+      "language": "html",
+      "text": "<header style=\"text-align:center; margin-top:2rem;\">\n  <h1>Carpool App Smoke Test</h1>\n  <p>Basic frontend test interface to verify backend API availability and UI rendering</p>\n</header>\n\n<main style=\"max-width:600px; margin:2rem auto; font-family:Arial, sans-serif;\">\n  <section id=\"status\" style=\"margin-bottom:2rem;\">\n    <h2>API Status</h2>\n    <button id=\"checkApiBtn\" style=\"padding:0.5rem 1rem; font-size:1rem; cursor:pointer;\">Check Backend API</button>\n    <p id=\"apiResponse\" style=\"margin-top:1rem; font-weight:bold;\">Click the button to test API connectivity.</p>\n  </section>\n\n  <section id=\"basicUiTest\" style=\"margin-bottom:2rem;\">\n    <h2>Basic UI Elements</h2>\n    <p>This section confirms that essential UI components render correctly.</p>\n    <ul>\n      <li>Header and description text</li>\n      <li>Interactive button</li>\n      <li>Dynamic status message</li>\n    </ul>\n  </section>\n\n  <section id=\"testResults\" style=\"display:none; margin-top:2rem; border-top:1px solid #ccc; padding-top:1rem;\">\n    <h2>Test Results</h2>\n    <pre id=\"resultsLog\" style=\"background:#f9f9f9; padding:1rem; border-radius:4px; max-height:200px; overflow-y:auto;\"></pre>\n  </section>\n</main>\n\n<script>\n  const checkApiBtn = document.getElementById('checkApiBtn');\n  const apiResponse = document.getElementById('apiResponse');\n  const resultsLog = document.getElementById('resultsLog');\n  const testResultsSection = document.getElementById('testResults');\n\n  function logResult(message) {\n    testResultsSection.style.display = 'block';\n    resultsLog.textContent += message + '\\n';\n    resultsLog.scrollTop = resultsLog.scrollHeight;\n  }\n\n  async function checkBackendApi() {\n    apiResponse.textContent = 'Checking API...';\n    logResult('Initiating API check at /api/status');\n\n    try {\n      const response = await fetch('/api/status');\n      if (!response.ok) {\n        throw new Error(`HTTP error! status: ${response.status}`);\n      }\n      const data = await response.json();\n      apiResponse.textContent = `API Status: ${data.status || 'Unknown'}`;\n      logResult(`API responded with status: ${data.status || JSON.stringify(data)}`);\n    } catch (error) {\n      apiResponse.textContent = 'API check failed. See console for details.';\n      logResult(`API check failed: ${error.message}`);\n      console.error('API check error:', error);\n    }\n  }\n\n  checkApiBtn.addEventListener('click', checkBackendApi);\n</script>",
+      "updated_at": "2025-11-03T16:59:23.726122+00:00"
+    }
+  ]
+}

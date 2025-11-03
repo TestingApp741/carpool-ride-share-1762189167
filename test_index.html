@@ -1,0 +1,61 @@
+<header style="text-align:center; margin-top:2rem;">
+  <h1>Carpool App Smoke Test</h1>
+  <p>Basic frontend test interface to verify backend API availability and UI rendering</p>
+</header>
+
+<main style="max-width:600px; margin:2rem auto; font-family:Arial, sans-serif;">
+  <section id="status" style="margin-bottom:2rem;">
+    <h2>API Status</h2>
+    <button id="checkApiBtn" style="padding:0.5rem 1rem; font-size:1rem; cursor:pointer;">Check Backend API</button>
+    <p id="apiResponse" style="margin-top:1rem; font-weight:bold;">Click the button to test API connectivity.</p>
+  </section>
+
+  <section id="basicUiTest" style="margin-bottom:2rem;">
+    <h2>Basic UI Elements</h2>
+    <p>This section confirms that essential UI components render correctly.</p>
+    <ul>
+      <li>Header and description text</li>
+      <li>Interactive button</li>
+      <li>Dynamic status message</li>
+    </ul>
+  </section>
+
+  <section id="testResults" style="display:none; margin-top:2rem; border-top:1px solid #ccc; padding-top:1rem;">
+    <h2>Test Results</h2>
+    <pre id="resultsLog" style="background:#f9f9f9; padding:1rem; border-radius:4px; max-height:200px; overflow-y:auto;"></pre>
+  </section>
+</main>
+
+<script>
+  const checkApiBtn = document.getElementById('checkApiBtn');
+  const apiResponse = document.getElementById('apiResponse');
+  const resultsLog = document.getElementById('resultsLog');
+  const testResultsSection = document.getElementById('testResults');
+
+  function logResult(message) {
+    testResultsSection.style.display = 'block';
+    resultsLog.textContent += message + '\n';
+    resultsLog.scrollTop = resultsLog.scrollHeight;
+  }
+
+  async function checkBackendApi() {
+    apiResponse.textContent = 'Checking API...';
+    logResult('Initiating API check at /api/status');
+
+    try {
+      const response = await fetch('/api/status');
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      apiResponse.textContent = `API Status: ${data.status || 'Unknown'}`;
+      logResult(`API responded with status: ${data.status || JSON.stringify(data)}`);
+    } catch (error) {
+      apiResponse.textContent = 'API check failed. See console for details.';
+      logResult(`API check failed: ${error.message}`);
+      console.error('API check error:', error);
+    }
+  }
+
+  checkApiBtn.addEventListener('click', checkBackendApi);
+</script>
